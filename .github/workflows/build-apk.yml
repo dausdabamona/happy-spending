@@ -1,0 +1,66 @@
+# Build APK Happy Spending (T-03). Hasil: lampiran di halaman Releases.
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Uji
+        run: npm test
+
+      - name: Build web
+        run: npm run build
+
+      - name: Siapkan proyek Android
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Pakai kunci tanda tangan tetap
+        # Kunci yang sama di setiap build, agar APK baru bisa memperbarui yang lama tanpa hapus data.
+        run: |
+          mkdir -p ~/.android
+          cp ci/debug.keystore ~/.android/debug.keystore
+
+      - name: Atur versi aplikasi
+        run: |
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"0.1.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Ganti nama APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk HappySpending-0.1.${{ github.run_number }}.apk
+
+      - name: Terbitkan di Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Happy Spending 0.1.${{ github.run_number }}
+          body: APK dari commit ${{ github.sha }}. Unduh berkas .apk di bawah lalu pasang di HP.
+          files: HappySpending-0.1.${{ github.run_number }}.apk

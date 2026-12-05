@@ -1,7 +1,7 @@
 # Dokumen Keputusan — Happy Spending
 
 Versi: 2 (6 Des 2026) — keputusan teknis dikunci (React)
-Status: Tahap 3 selesai — menunggu "LANJUT" untuk Tahap 4
+Status: Tahap 4 berjalan — menunggu repositori dibuat
 
 ## 1. Tujuan
 
@@ -32,7 +32,10 @@ Happy Spending adalah aplikasi latihan rasa berlimpah. Setiap hari pengguna mene
 | T-01 | React + Vite + TypeScript, dibungkus Capacitor jadi APK | Sudah dikuasai; bisa diuji di browser sebelum build; perkiraan token ±60–100 rb | Kotlin (Jetpack Compose): APK lebih kecil dan ringan, tetapi ±1,5–2× token dan perbaikan build bolak-balik lewat GitHub Actions |
 | T-02 | Penyimpanan Dexie (IndexedDB) | Sederhana, offline, cukup untuk data kecil | SQLite Capacitor: lebih kokoh, tetapi tambah plugin |
 | T-03 | APK dibangun lewat GitHub Actions | Tidak perlu Android Studio di komputer | Build manual di laptop |
-| T-04 | Repositori baru `happy-spending` di akun GitHub pribadi | Terpisah dari proyek lain | — |
+| T-04 | Repositori `anugrahsejahtera/happy-spending` (akun bisnis), disarankan privat | Dipilih Pak Fir 6 Des 2026 | Akun pribadi dausdabamona |
+| T-05 | Folder `android/` tidak disimpan di repo; dibuat ulang oleh Capacitor di setiap build | Repo tetap kecil; tidak perlu Node 24 / Android SDK di komputer | Menyimpan folder android di repo |
+| T-06 | APK ditandatangani kunci tetap `ci/debug.keystore` | APK baru bisa memperbarui yang lama tanpa menghapus data | Kunci acak tiap build (harus hapus aplikasi tiap update) |
+| T-07 | APK terbit otomatis di halaman Releases setiap push ke `main` | Mudah diunduh dari HP | Unduh dari artefak Actions (berupa zip) |
 
 ## 4. Layar versi pertama
 
