@@ -1,7 +1,7 @@
 # Dokumen Keputusan — Happy Spending
 
 Versi: 2 (6 Des 2026) — keputusan teknis dikunci (React)
-Status: Tahap 1 selesai — menunggu "LANJUT" untuk Tahap 2
+Status: Tahap 2 selesai — menunggu "LANJUT" untuk Tahap 3
 
 ## 1. Tujuan
 
@@ -67,3 +67,5 @@ Happy Spending adalah aplikasi latihan rasa berlimpah. Setiap hari pengguna mene
 | 6 Des 2026 | 1 | Kerangka proyek, model data (pengaturan, putaran, hari, belanja, kategori), aturan saldo, 31 uji lulus. |
 | 6 Des 2026 | 1 | Keputusan tambahan **K-14**: saldo hari dibekukan saat hari dibuka; perubahan pengaturan berlaku mulai hari berikutnya. |
 | 6 Des 2026 | 1 | Keputusan tambahan **K-15**: batas pengali 2–10, dasar minimal Rp1.000. |
+| 6 Des 2026 | 2 | Layar Hari Ini, Form Belanja (tombol "Habiskan sisa", harga bertitik otomatis), Daftar Belanja; uji di browser ukuran HP lulus. |
+| 6 Des 2026 | 2 | Pesan sementara "saldo habis" di layar Hari Ini; layar Hari Selesai lengkap menyusul di Tahap 3. |
