@@ -1,28 +1,32 @@
-// Layar Hari Ini + Daftar Belanja Hari Ini.
+// Layar Hari Ini + Daftar Belanja Hari Ini + Hari Selesai.
 import type { BelanjaRow, KategoriRow } from '../data/db';
-import type { HariAktif } from '../data/layanan';
+import type { HariAktif, TotalKategori } from '../data/layanan';
 import { formatRupiah, formatSingkat } from '../domain/saldo';
+import RingkasanKategori from './RingkasanKategori';
+import DaftarBelanja from './DaftarBelanja';
 
 interface Props {
   aktif: HariAktif;
   belanja: BelanjaRow[];
   kategori: KategoriRow[];
+  ringkasan: TotalKategori[];
+  saldoBesok: bigint;
   tanggalTampil: string;
   onBelanja: () => void;
   onUbah: (b: BelanjaRow) => void;
 }
 
-function persen(terpakai: bigint, saldo: bigint): number {
+export function persen(terpakai: bigint, saldo: bigint): number {
   if (saldo === 0n) return 0;
   return Number((terpakai * 1000n) / saldo) / 10;
 }
 
-export default function HariIni({ aktif, belanja, kategori, tanggalTampil, onBelanja, onUbah }: Props) {
-  const namaKategori = new Map(kategori.map((k) => [k.id!, k.nama]));
+export default function HariIni(p: Props) {
+  const { aktif, belanja, kategori, ringkasan, saldoBesok, tanggalTampil, onBelanja, onUbah } = p;
   const berjalan = aktif.status === 'berjalan';
 
   return (
-    <div className="halaman">
+    <div className="halaman dengan-nav">
       <header className="kepala">
         <h1>Happy Spending</h1>
         <span className="tanggal">{tanggalTampil}</span>
@@ -45,9 +49,19 @@ export default function HariIni({ aktif, belanja, kategori, tanggalTampil, onBel
       </section>
 
       {!berjalan && (
-        <section className="kartu pesan">
-          <h2>Alhamdulillah, saldo hari ke-{aktif.hari.nomor} habis terpakai</h2>
-          <p>Hari ke-{aktif.hari.nomor + 1} terbuka besok.</p>
+        <section className="kartu selesai">
+          <div className="ikon-selesai" aria-hidden="true">
+            ✦
+          </div>
+          <h2>Alhamdulillah, hari ke-{aktif.hari.nomor} tuntas</h2>
+          <p>
+            {formatRupiah(aktif.saldo)} sudah mengalir ke {belanja.length} barang. Rasakan lapangnya hati dan nikmatnya
+            bersyukur.
+          </p>
+          <RingkasanKategori data={ringkasan} saldo={aktif.saldo} />
+          <p className="besok">
+            Besok, hari ke-{aktif.hari.nomor + 1}: <strong>{formatSingkat(saldoBesok)}</strong> siap dibelanjakan.
+          </p>
         </section>
       )}
 
@@ -56,24 +70,12 @@ export default function HariIni({ aktif, belanja, kategori, tanggalTampil, onBel
         <span>{belanja.length} barang</span>
       </div>
 
-      {belanja.length === 0 ? (
-        <div className="kosong">Belum ada belanja. Bayangkan barang yang membahagiakan, lalu tekan “Belanja”.</div>
-      ) : (
-        <ul className="daftar">
-          {belanja.map((b) => (
-            <li key={b.id}>
-              <button className="item" onClick={() => berjalan && onUbah(b)} disabled={!berjalan}>
-                <div className="isi">
-                  <div className="nama">{b.nama}</div>
-                  <span className="kategori">{namaKategori.get(b.kategoriId) ?? '—'}</span>
-                  {b.catatan && <div className="catatan">“{b.catatan}”</div>}
-                </div>
-                <div className="harga">{formatSingkat(BigInt(b.harga))}</div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <DaftarBelanja
+        belanja={belanja}
+        kategori={kategori}
+        onUbah={berjalan ? onUbah : undefined}
+        kosong="Belum ada belanja. Bayangkan barang yang membahagiakan, lalu tekan “Belanja”."
+      />
 
       {berjalan && (
         <button className="tombol-utama" onClick={onBelanja}>

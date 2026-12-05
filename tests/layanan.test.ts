@@ -182,3 +182,31 @@ describe('kategori (K-10)', () => {
     expect(await db.kategori.count()).toBe(7);
   });
 });
+
+describe('ringkasan & riwayat (Tahap 3)', () => {
+  it('ringkasan per kategori, urut terbesar', async () => {
+    const [k1, k2] = await L.daftarKategori();
+    const a = await L.ambilHariIni(H1);
+    await L.tambahBelanja(a.hari.id!, { nama: 'A', harga: 100_000n, kategoriId: k1.id! }, H1);
+    await L.tambahBelanja(a.hari.id!, { nama: 'B', harga: 600_000n, kategoriId: k2.id! }, H1);
+    await L.tambahBelanja(a.hari.id!, { nama: 'C', harga: 300_000n, kategoriId: k1.id! }, H1);
+    const r = await L.ringkasanKategori(a.hari.id!);
+    expect(r.map((x) => [x.nama, x.total, x.jumlah])).toEqual([
+      ['Sedekah', 600_000n, 1],
+      ['Keluarga', 400_000n, 2],
+    ]);
+  });
+
+  it('riwayat: putaran aktif lebih dulu, hari terbaru di atas', async () => {
+    const a = await L.ambilHariIni(H1);
+    await L.tambahBelanja(a.hari.id!, belanja(1_000_000n), H1);
+    await L.ambilHariIni(H2);
+    await L.resetPutaran(H2);
+    await L.ambilHariIni(H2);
+    const r = await L.riwayat();
+    expect(r).toHaveLength(2);
+    expect(r[0].putaran.aktif).toBe(1);
+    expect(r[0].hari.map((h) => h.nomor)).toEqual([1]);
+    expect(r[1].hari.map((h) => h.nomor)).toEqual([2, 1]);
+  });
+});

@@ -1,6 +1,13 @@
 // Layanan aplikasi: satu-satunya pintu baca/tulis data.
 // Setiap fungsi menerima `hariIni` ("YYYY-MM-DD") agar mudah diuji.
-import { HappyDB, KATEGORI_BAWAAN, type BelanjaRow, type HariRow, type KategoriRow } from './db';
+import {
+  HappyDB,
+  KATEGORI_BAWAAN,
+  type BelanjaRow,
+  type HariRow,
+  type KategoriRow,
+  type PutaranRow,
+} from './db';
 import {
   PENGATURAN_BAWAAN,
   periksaPengaturan,
@@ -17,6 +24,18 @@ export interface HariAktif {
   terpakai: bigint;
   sisa: bigint;
   status: StatusHari;
+}
+
+export interface TotalKategori {
+  kategoriId: number;
+  nama: string;
+  total: bigint;
+  jumlah: number;
+}
+
+export interface RingkasPutaran {
+  putaran: PutaranRow;
+  hari: HariRow[]; // urut dari hari terbaru
 }
 
 export interface IsianBelanja {
@@ -190,6 +209,37 @@ export function buatLayanan(db: HappyDB) {
     return db.belanja.where('hariId').equals(hariId).sortBy('dibuat');
   }
 
+  /** Total belanja per kategori untuk satu hari, urut dari yang terbesar. */
+  async function ringkasanKategori(hariId: number): Promise<TotalKategori[]> {
+    const [daftar, kategori] = await Promise.all([daftarBelanja(hariId), db.kategori.toArray()]);
+    const nama = new Map(kategori.map((k) => [k.id!, k.nama]));
+    const peta = new Map<number, TotalKategori>();
+    for (const b of daftar) {
+      const t = peta.get(b.kategoriId) ?? {
+        kategoriId: b.kategoriId,
+        nama: nama.get(b.kategoriId) ?? '—',
+        total: 0n,
+        jumlah: 0,
+      };
+      t.total += BigInt(b.harga);
+      t.jumlah += 1;
+      peta.set(b.kategoriId, t);
+    }
+    return [...peta.values()].sort((a, b) => (a.total === b.total ? 0 : a.total > b.total ? -1 : 1));
+  }
+
+  /** Riwayat semua putaran (aktif lebih dulu, lalu arsip terbaru), masing-masing dengan harinya. */
+  async function riwayat(): Promise<RingkasPutaran[]> {
+    const semua = await db.putaran.toArray();
+    semua.sort((a, b) => b.aktif - a.aktif || b.id! - a.id!);
+    return Promise.all(
+      semua.map(async (putaran) => ({
+        putaran,
+        hari: (await db.hari.where('putaranId').equals(putaran.id!).toArray()).sort((a, b) => b.nomor - a.nomor),
+      })),
+    );
+  }
+
   /** K-07: arsipkan putaran aktif dan mulai lagi dari hari 1 pada tanggal yang sama. */
   async function resetPutaran(hariIni: string): Promise<void> {
     await db.transaction('rw', db.putaran, async () => {
@@ -244,6 +294,8 @@ export function buatLayanan(db: HappyDB) {
     ubahBelanja,
     hapusBelanja,
     daftarBelanja,
+    ringkasanKategori,
+    riwayat,
     resetPutaran,
     daftarKategori,
     tambahKategori,
