@@ -1,7 +1,7 @@
 # Dokumen Keputusan — Happy Spending
 
 Versi: 2 (6 Des 2026) — keputusan teknis dikunci (React)
-Status: Tahap 4 berjalan — menunggu repositori dibuat
+Status: Versi 0.1.1 terbit — semua tahap versi pertama selesai
 
 ## 1. Tujuan
 
@@ -32,7 +32,7 @@ Happy Spending adalah aplikasi latihan rasa berlimpah. Setiap hari pengguna mene
 | T-01 | React + Vite + TypeScript, dibungkus Capacitor jadi APK | Sudah dikuasai; bisa diuji di browser sebelum build; perkiraan token ±60–100 rb | Kotlin (Jetpack Compose): APK lebih kecil dan ringan, tetapi ±1,5–2× token dan perbaikan build bolak-balik lewat GitHub Actions |
 | T-02 | Penyimpanan Dexie (IndexedDB) | Sederhana, offline, cukup untuk data kecil | SQLite Capacitor: lebih kokoh, tetapi tambah plugin |
 | T-03 | APK dibangun lewat GitHub Actions | Tidak perlu Android Studio di komputer | Build manual di laptop |
-| T-04 | Repositori `anugrahsejahtera/happy-spending` (akun bisnis), disarankan privat | Dipilih Pak Fir 6 Des 2026 | Akun pribadi dausdabamona |
+| T-04 | Repositori `dausdabamona/happy-spending` (akun pribadi) | Akses Claude ke akun anugrahsejahtera tidak berhasil diatur, 6 Des 2026 | Akun bisnis anugrahsejahtera |
 | T-05 | Folder `android/` tidak disimpan di repo; dibuat ulang oleh Capacitor di setiap build | Repo tetap kecil; tidak perlu Node 24 / Android SDK di komputer | Menyimpan folder android di repo |
 | T-06 | APK ditandatangani kunci tetap `ci/debug.keystore` | APK baru bisa memperbarui yang lama tanpa menghapus data | Kunci acak tiap build (harus hapus aplikasi tiap update) |
 | T-07 | APK terbit otomatis di halaman Releases setiap push ke `main` | Mudah diunduh dari HP | Unduh dari artefak Actions (berupa zip) |
@@ -73,3 +73,4 @@ Happy Spending adalah aplikasi latihan rasa berlimpah. Setiap hari pengguna mene
 | 6 Des 2026 | 2 | Layar Hari Ini, Form Belanja (tombol "Habiskan sisa", harga bertitik otomatis), Daftar Belanja; uji di browser ukuran HP lulus. |
 | 6 Des 2026 | 2 | Pesan sementara "saldo habis" di layar Hari Ini; layar Hari Selesai lengkap menyusul di Tahap 3. |
 | 6 Des 2026 | 3 | Hari Selesai (ringkasan per kategori + saldo besok), Riwayat (per putaran, rincian per hari), Pengaturan (pola, dasar, pengali, contoh H1–H5, kategori, reset), navigasi bawah 3 tab; 33 uji lulus; uji alur lintas tanggal di browser lulus. |
+| 6 Des 2026 | 4 | Build pertama GitHub Actions lulus (uji + build); APK `HappySpending-0.1.1.apk` (4,7 MB) terbit di Releases v0.1.1. |
